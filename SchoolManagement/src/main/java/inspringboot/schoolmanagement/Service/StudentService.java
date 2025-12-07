@@ -8,6 +8,7 @@ import inspringboot.schoolmanagement.Repository.StudentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -49,6 +50,16 @@ public class StudentService {
         studentRepository.delete(student);
     }
 
+    public Student getStudentById(Integer id) {
+        Student student = studentRepository.findStudentById(id);
+
+        if (student == null) {
+            throw new ApiException("student not found");
+        }
+
+        return student;
+    }
+
     public void assignCourse(Integer studentId, Integer courseId) {
         Student student = studentRepository.findStudentById(studentId);
         Course course = courseRepository.findCourseById(courseId);
@@ -63,6 +74,25 @@ public class StudentService {
 
         student.getCourses().add(course);
         course.getStudents().add(student);
+
+        studentRepository.save(student);
+    }
+
+
+
+    public void changeMajor(Integer studentId, String major) {
+        Student student = studentRepository.findStudentById(studentId);
+
+        if (student == null) {
+            throw new ApiException("student not found");
+        }
+
+        for (Course c : student.getCourses()) {
+            c.getStudents().remove(student);
+        }
+
+        student.getCourses().clear();
+        student.setMajor(major);
 
         studentRepository.save(student);
     }

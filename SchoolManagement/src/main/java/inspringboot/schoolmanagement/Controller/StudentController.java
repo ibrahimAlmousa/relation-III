@@ -47,4 +47,10 @@ public class StudentController {
         return ResponseEntity.status(200).body(new ApiResponse("course assigned to student"));
     }
 
+    @PutMapping("/change-major/{studentId}")
+    public ResponseEntity<?> changeMajor(@PathVariable Integer studentId, @RequestBody String major) {
+        studentService.changeMajor(studentId, major);
+        return ResponseEntity.status(200).body(new ApiResponse("major changed and courses dropped"));
+    }
+
 }
